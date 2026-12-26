@@ -8,7 +8,10 @@ use oxc_traverse::ast_operations::get_var_name_from_node;
 
 use crate::{
     Helper,
-    common::{helper_loader::helper_call_expr, var_declarations::VarDeclarationsStore},
+    common::{
+        duplicate::duplicate_expression, helper_loader::helper_call_expr,
+        var_declarations::VarDeclarationsStore,
+    },
     context::TraverseCtx,
     utils::ast_builder::{create_assignment, create_prototype_member},
 };
@@ -267,8 +270,10 @@ impl<'a> ClassPropertiesSuperConverter<'a, '_> {
             // `super[prop] = value` -> `_superPropSet(_Class, prop, value, _Class, 1)`
             self.create_super_prop_set(span, property, value, ctx)
         } else {
-            // Make 2 copies of `object`
-            let (property1, property2) = self.class_properties.duplicate_object(property, ctx);
+            // Logical assignments evaluate the getter before preparing the setter.
+            // The getter can reassign the binding used as the computed key.
+            let (property1, property2) =
+                duplicate_expression(property, operator.to_logical_operator().is_some(), ctx);
 
             if let Some(operator) = operator.to_binary_operator() {
                 // `super[prop] += value`
@@ -599,6 +604,13 @@ impl<'a> ClassPropertiesSuperConverter<'a, '_> {
         helper_call_expr(Helper::SuperPropSet, arguments, ctx)
     }
 
+    /// Arguments identifying the home object for `super` lookup and the call receiver.
+    ///
+    /// If a class decorator replaces `_Class`, the first argument uses the saved original
+    /// constructor instead. Static initializers still use the replacement as their receiver.
+    ///
+    /// Without class replacement:
+    ///
     /// * [`ClassPropertiesSuperConverterMode::Static`]
     ///   (_Class, _Class)
     ///
@@ -611,9 +623,13 @@ impl<'a> ClassPropertiesSuperConverter<'a, '_> {
         &mut self,
         ctx: &mut TraverseCtx<'a>,
     ) -> (Argument<'a>, Argument<'a>) {
+        let original_class = self
+            .class_properties
+            .get_or_init_original_class_for_super(ctx)
+            .map(|binding| binding.create_read_expression(ctx));
         let temp_binding =
             self.class_properties.current_class_mut().bindings.get_or_init_static_binding(ctx);
-        let mut class = temp_binding.create_read_expression(ctx);
+        let mut class = original_class.unwrap_or_else(|| temp_binding.create_read_expression(ctx));
         let receiver = match self.mode {
             ClassPropertiesSuperConverterMode::Static => temp_binding.create_read_expression(ctx),
             ClassPropertiesSuperConverterMode::PrivateMethod => {
