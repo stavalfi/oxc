@@ -5911,6 +5911,11 @@ impl RuleRunner
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }
 
+impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_duplicate_type_declaration::NoDuplicateTypeDeclaration {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
 impl RuleRunner
     for crate::rules::custom_tsgolint_oxlint_rules::no_dynamic_member_call::NoDynamicMemberCall
 {
@@ -6026,6 +6031,11 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_tracked_close::NoTrackedClose {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
+impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_typeof_type::NoTypeofType {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }

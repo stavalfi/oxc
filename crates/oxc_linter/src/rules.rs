@@ -1022,6 +1022,7 @@ pub(crate) mod custom_tsgolint_oxlint_rules {
     pub mod no_comments;
     pub mod no_curl;
     pub mod no_dispose_assignment;
+    pub mod no_duplicate_type_declaration;
     pub mod no_dynamic_member_call;
     pub mod no_export_rename;
     pub mod no_global_functions;
@@ -1041,6 +1042,7 @@ pub(crate) mod custom_tsgolint_oxlint_rules {
     pub mod no_string_raw;
     pub mod no_tagged_template;
     pub mod no_tracked_close;
+    pub mod no_typeof_type;
     pub mod no_useless_template_cast;
     pub mod no_void_promise;
     pub mod no_zod_defaults;
