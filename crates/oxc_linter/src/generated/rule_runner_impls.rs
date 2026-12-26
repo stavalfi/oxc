@@ -6126,13 +6126,6 @@ impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::require_fs_utf8:
 }
 
 impl RuleRunner
-    for crate::rules::custom_tsgolint_oxlint_rules::require_io_infra_tag::RequireIoInfraTag
-{
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
-}
-
-impl RuleRunner
     for crate::rules::custom_tsgolint_oxlint_rules::require_it_timeout::RequireItTimeout
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;

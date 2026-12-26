@@ -1056,7 +1056,6 @@ pub(crate) mod custom_tsgolint_oxlint_rules {
     pub mod require_catch_binding;
     pub mod require_constant_env_key;
     pub mod require_fs_utf8;
-    pub mod require_io_infra_tag;
     pub mod require_it_timeout;
     pub mod require_link_signal;
     pub mod require_logger_child_in_super;
