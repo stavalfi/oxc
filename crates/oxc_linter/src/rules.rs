@@ -1010,6 +1010,7 @@ pub(crate) mod custom_tsgolint_oxlint_rules {
     pub mod link_signal_first_statement;
     pub mod logger_name_matches_class;
     pub mod new_only_in_constructor;
+    pub mod no_accessors;
     pub mod no_anonymous_functions;
     pub mod no_array_length_assignment;
     pub mod no_async_global_functions;
@@ -1021,6 +1022,7 @@ pub(crate) mod custom_tsgolint_oxlint_rules {
     pub mod no_comments;
     pub mod no_curl;
     pub mod no_dispose_assignment;
+    pub mod no_dynamic_member_call;
     pub mod no_export_rename;
     pub mod no_global_functions;
     pub mod no_import_side_effects;
@@ -1037,6 +1039,7 @@ pub(crate) mod custom_tsgolint_oxlint_rules {
     pub mod no_static_with_this_args;
     pub mod no_string_error;
     pub mod no_string_raw;
+    pub mod no_tagged_template;
     pub mod no_tracked_close;
     pub mod no_useless_template_cast;
     pub mod no_void_promise;
@@ -1053,6 +1056,7 @@ pub(crate) mod custom_tsgolint_oxlint_rules {
     pub mod require_catch_binding;
     pub mod require_constant_env_key;
     pub mod require_fs_utf8;
+    pub mod require_io_infra_tag;
     pub mod require_it_timeout;
     pub mod require_link_signal;
     pub mod require_logger_child_in_super;

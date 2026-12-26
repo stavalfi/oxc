@@ -5843,6 +5843,11 @@ impl RuleRunner
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }
 
+impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_accessors::NoAccessors {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
 impl RuleRunner
     for crate::rules::custom_tsgolint_oxlint_rules::no_anonymous_functions::NoAnonymousFunctions
 {
@@ -5901,6 +5906,13 @@ impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_curl::NoCurl 
 
 impl RuleRunner
     for crate::rules::custom_tsgolint_oxlint_rules::no_dispose_assignment::NoDisposeAssignment
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
+impl RuleRunner
+    for crate::rules::custom_tsgolint_oxlint_rules::no_dynamic_member_call::NoDynamicMemberCall
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
@@ -6006,6 +6018,13 @@ impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_string_raw::N
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }
 
+impl RuleRunner
+    for crate::rules::custom_tsgolint_oxlint_rules::no_tagged_template::NoTaggedTemplate
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
 impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_tracked_close::NoTrackedClose {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
@@ -6102,6 +6121,13 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::require_fs_utf8::RequireFsUtf8 {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
+impl RuleRunner
+    for crate::rules::custom_tsgolint_oxlint_rules::require_io_infra_tag::RequireIoInfraTag
+{
     const NODE_TYPES: Option<&AstTypesBitset> = None;
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }

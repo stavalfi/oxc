@@ -14,6 +14,7 @@ pub use crate::rules::custom_tsgolint_oxlint_rules::class_name_matches_filename:
 pub use crate::rules::custom_tsgolint_oxlint_rules::link_signal_first_statement::LinkSignalFirstStatement as CustomTsgolintOxlintRulesLinkSignalFirstStatement;
 pub use crate::rules::custom_tsgolint_oxlint_rules::logger_name_matches_class::LoggerNameMatchesClass as CustomTsgolintOxlintRulesLoggerNameMatchesClass;
 pub use crate::rules::custom_tsgolint_oxlint_rules::new_only_in_constructor::NewOnlyInConstructor as CustomTsgolintOxlintRulesNewOnlyInConstructor;
+pub use crate::rules::custom_tsgolint_oxlint_rules::no_accessors::NoAccessors as CustomTsgolintOxlintRulesNoAccessors;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_anonymous_functions::NoAnonymousFunctions as CustomTsgolintOxlintRulesNoAnonymousFunctions;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_array_length_assignment::NoArrayLengthAssignment as CustomTsgolintOxlintRulesNoArrayLengthAssignment;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_async_global_functions::NoAsyncGlobalFunctions as CustomTsgolintOxlintRulesNoAsyncGlobalFunctions;
@@ -25,6 +26,7 @@ pub use crate::rules::custom_tsgolint_oxlint_rules::no_client_response_json::NoC
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_comments::NoComments as CustomTsgolintOxlintRulesNoComments;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_curl::NoCurl as CustomTsgolintOxlintRulesNoCurl;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_dispose_assignment::NoDisposeAssignment as CustomTsgolintOxlintRulesNoDisposeAssignment;
+pub use crate::rules::custom_tsgolint_oxlint_rules::no_dynamic_member_call::NoDynamicMemberCall as CustomTsgolintOxlintRulesNoDynamicMemberCall;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_export_rename::NoExportRename as CustomTsgolintOxlintRulesNoExportRename;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_global_functions::NoGlobalFunctions as CustomTsgolintOxlintRulesNoGlobalFunctions;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_import_side_effects::NoImportSideEffects as CustomTsgolintOxlintRulesNoImportSideEffects;
@@ -41,6 +43,7 @@ pub use crate::rules::custom_tsgolint_oxlint_rules::no_single_use_interface::NoS
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_static_with_this_args::NoStaticWithThisArgs as CustomTsgolintOxlintRulesNoStaticWithThisArgs;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_string_error::NoStringError as CustomTsgolintOxlintRulesNoStringError;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_string_raw::NoStringRaw as CustomTsgolintOxlintRulesNoStringRaw;
+pub use crate::rules::custom_tsgolint_oxlint_rules::no_tagged_template::NoTaggedTemplate as CustomTsgolintOxlintRulesNoTaggedTemplate;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_tracked_close::NoTrackedClose as CustomTsgolintOxlintRulesNoTrackedClose;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_useless_template_cast::NoUselessTemplateCast as CustomTsgolintOxlintRulesNoUselessTemplateCast;
 pub use crate::rules::custom_tsgolint_oxlint_rules::no_void_promise::NoVoidPromise as CustomTsgolintOxlintRulesNoVoidPromise;
@@ -57,6 +60,7 @@ pub use crate::rules::custom_tsgolint_oxlint_rules::require_async_queue::Require
 pub use crate::rules::custom_tsgolint_oxlint_rules::require_catch_binding::RequireCatchBinding as CustomTsgolintOxlintRulesRequireCatchBinding;
 pub use crate::rules::custom_tsgolint_oxlint_rules::require_constant_env_key::RequireConstantEnvKey as CustomTsgolintOxlintRulesRequireConstantEnvKey;
 pub use crate::rules::custom_tsgolint_oxlint_rules::require_fs_utf8::RequireFsUtf8 as CustomTsgolintOxlintRulesRequireFsUtf8;
+pub use crate::rules::custom_tsgolint_oxlint_rules::require_io_infra_tag::RequireIoInfraTag as CustomTsgolintOxlintRulesRequireIoInfraTag;
 pub use crate::rules::custom_tsgolint_oxlint_rules::require_it_timeout::RequireItTimeout as CustomTsgolintOxlintRulesRequireItTimeout;
 pub use crate::rules::custom_tsgolint_oxlint_rules::require_link_signal::RequireLinkSignal as CustomTsgolintOxlintRulesRequireLinkSignal;
 pub use crate::rules::custom_tsgolint_oxlint_rules::require_logger_child_in_super::RequireLoggerChildInSuper as CustomTsgolintOxlintRulesRequireLoggerChildInSuper;
@@ -1877,6 +1881,7 @@ pub enum RuleEnum {
         CustomTsgolintOxlintRulesLoggerNameMatchesClass,
     ),
     CustomTsgolintOxlintRulesNewOnlyInConstructor(CustomTsgolintOxlintRulesNewOnlyInConstructor),
+    CustomTsgolintOxlintRulesNoAccessors(CustomTsgolintOxlintRulesNoAccessors),
     CustomTsgolintOxlintRulesNoAnonymousFunctions(CustomTsgolintOxlintRulesNoAnonymousFunctions),
     CustomTsgolintOxlintRulesNoArrayLengthAssignment(
         CustomTsgolintOxlintRulesNoArrayLengthAssignment,
@@ -1896,6 +1901,7 @@ pub enum RuleEnum {
     CustomTsgolintOxlintRulesNoComments(CustomTsgolintOxlintRulesNoComments),
     CustomTsgolintOxlintRulesNoCurl(CustomTsgolintOxlintRulesNoCurl),
     CustomTsgolintOxlintRulesNoDisposeAssignment(CustomTsgolintOxlintRulesNoDisposeAssignment),
+    CustomTsgolintOxlintRulesNoDynamicMemberCall(CustomTsgolintOxlintRulesNoDynamicMemberCall),
     CustomTsgolintOxlintRulesNoExportRename(CustomTsgolintOxlintRulesNoExportRename),
     CustomTsgolintOxlintRulesNoGlobalFunctions(CustomTsgolintOxlintRulesNoGlobalFunctions),
     CustomTsgolintOxlintRulesNoImportSideEffects(CustomTsgolintOxlintRulesNoImportSideEffects),
@@ -1916,6 +1922,7 @@ pub enum RuleEnum {
     CustomTsgolintOxlintRulesNoStaticWithThisArgs(CustomTsgolintOxlintRulesNoStaticWithThisArgs),
     CustomTsgolintOxlintRulesNoStringError(CustomTsgolintOxlintRulesNoStringError),
     CustomTsgolintOxlintRulesNoStringRaw(CustomTsgolintOxlintRulesNoStringRaw),
+    CustomTsgolintOxlintRulesNoTaggedTemplate(CustomTsgolintOxlintRulesNoTaggedTemplate),
     CustomTsgolintOxlintRulesNoTrackedClose(CustomTsgolintOxlintRulesNoTrackedClose),
     CustomTsgolintOxlintRulesNoUselessTemplateCast(CustomTsgolintOxlintRulesNoUselessTemplateCast),
     CustomTsgolintOxlintRulesNoVoidPromise(CustomTsgolintOxlintRulesNoVoidPromise),
@@ -1940,6 +1947,7 @@ pub enum RuleEnum {
     CustomTsgolintOxlintRulesRequireCatchBinding(CustomTsgolintOxlintRulesRequireCatchBinding),
     CustomTsgolintOxlintRulesRequireConstantEnvKey(CustomTsgolintOxlintRulesRequireConstantEnvKey),
     CustomTsgolintOxlintRulesRequireFsUtf8(CustomTsgolintOxlintRulesRequireFsUtf8),
+    CustomTsgolintOxlintRulesRequireIoInfraTag(CustomTsgolintOxlintRulesRequireIoInfraTag),
     CustomTsgolintOxlintRulesRequireItTimeout(CustomTsgolintOxlintRulesRequireItTimeout),
     CustomTsgolintOxlintRulesRequireLinkSignal(CustomTsgolintOxlintRulesRequireLinkSignal),
     CustomTsgolintOxlintRulesRequireLoggerChildInSuper(
@@ -2848,61 +2856,65 @@ const CUSTOM_TSGOLINT_OXLINT_RULES_CLASS_NAME_MATCHES_FILENAME_ID: usize = 890us
 const CUSTOM_TSGOLINT_OXLINT_RULES_LINK_SIGNAL_FIRST_STATEMENT_ID: usize = 891usize;
 const CUSTOM_TSGOLINT_OXLINT_RULES_LOGGER_NAME_MATCHES_CLASS_ID: usize = 892usize;
 const CUSTOM_TSGOLINT_OXLINT_RULES_NEW_ONLY_IN_CONSTRUCTOR_ID: usize = 893usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ANONYMOUS_FUNCTIONS_ID: usize = 894usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ARRAY_LENGTH_ASSIGNMENT_ID: usize = 895usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ASYNC_GLOBAL_FUNCTIONS_ID: usize = 896usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ASYNC_STATIC_METHOD_ID: usize = 897usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_BANNED_TYPES_IN_EXPORTS_ID: usize = 898usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_BANNED_WORDS_ID: usize = 899usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_BARE_LOGGER_OUTSIDE_SUPER_ID: usize = 900usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_CLIENT_RESPONSE_JSON_ID: usize = 901usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_COMMENTS_ID: usize = 902usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_CURL_ID: usize = 903usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_DISPOSE_ASSIGNMENT_ID: usize = 904usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_EXPORT_RENAME_ID: usize = 905usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_GLOBAL_FUNCTIONS_ID: usize = 906usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_IMPORT_SIDE_EFFECTS_ID: usize = 907usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_INFINITE_LOOP_ID: usize = 908usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_OBJECT_DESTRUCTURING_ID: usize = 909usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PASSTHROUGH_FUNCTIONS_ID: usize = 910usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PRIMITIVE_COLLECTION_KEY_ID: usize = 911usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PRIMITIVE_DEFAULT_ID: usize = 912usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PRIVATE_KEYWORD_ID: usize = 913usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PROCESS_STREAM_WRITE_ID: usize = 914usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PROTECTED_ID: usize = 915usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_SINGLE_USE_CONST_ID: usize = 916usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_SINGLE_USE_INTERFACE_ID: usize = 917usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_STATIC_WITH_THIS_ARGS_ID: usize = 918usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_STRING_ERROR_ID: usize = 919usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_STRING_RAW_ID: usize = 920usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_TRACKED_CLOSE_ID: usize = 921usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_USELESS_TEMPLATE_CAST_ID: usize = 922usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_VOID_PROMISE_ID: usize = 923usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ZOD_DEFAULTS_ID: usize = 924usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ZOD_PASSTHROUGH_ID: usize = 925usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_PREFER_AWAIT_TO_CALLBACKS_ID: usize = 926usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_PREFER_SUPER_OVER_THIS_ID: usize = 927usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ABORT_RETHROW_ID: usize = 928usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ABORT_SIGNAL_ID: usize = 929usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ABORT_SIGNAL_IN_WHILE_ID: usize = 930usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ACCESS_MODIFIERS_ID: usize = 931usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ASYNC_DISPOSABLE_ID: usize = 932usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ASYNC_QUEUE_ID: usize = 933usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_CATCH_BINDING_ID: usize = 934usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_CONSTANT_ENV_KEY_ID: usize = 935usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_FS_UTF_8_ID: usize = 936usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_IT_TIMEOUT_ID: usize = 937usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_LINK_SIGNAL_ID: usize = 938usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_LOGGER_CHILD_IN_SUPER_ID: usize = 939usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_OBJECT_PARAMS_ID: usize = 940usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_OS_EOL_ID: usize = 941usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_TRACK_ID: usize = 942usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_TYPE_ANNOTATION_ID: usize = 943usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ZOD_COMPILE_ID: usize = 944usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ZOD_DESCRIBE_ID: usize = 945usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_SUPER_FIRST_STATEMENT_ID: usize = 946usize;
-const CUSTOM_TSGOLINT_OXLINT_RULES_ZOD_SCHEMAS_FILE_ONLY_ID: usize = 947usize;
-static RULE_NAMES: [&str; 948usize] = [
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ACCESSORS_ID: usize = 894usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ANONYMOUS_FUNCTIONS_ID: usize = 895usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ARRAY_LENGTH_ASSIGNMENT_ID: usize = 896usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ASYNC_GLOBAL_FUNCTIONS_ID: usize = 897usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ASYNC_STATIC_METHOD_ID: usize = 898usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_BANNED_TYPES_IN_EXPORTS_ID: usize = 899usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_BANNED_WORDS_ID: usize = 900usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_BARE_LOGGER_OUTSIDE_SUPER_ID: usize = 901usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_CLIENT_RESPONSE_JSON_ID: usize = 902usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_COMMENTS_ID: usize = 903usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_CURL_ID: usize = 904usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_DISPOSE_ASSIGNMENT_ID: usize = 905usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_DYNAMIC_MEMBER_CALL_ID: usize = 906usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_EXPORT_RENAME_ID: usize = 907usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_GLOBAL_FUNCTIONS_ID: usize = 908usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_IMPORT_SIDE_EFFECTS_ID: usize = 909usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_INFINITE_LOOP_ID: usize = 910usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_OBJECT_DESTRUCTURING_ID: usize = 911usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PASSTHROUGH_FUNCTIONS_ID: usize = 912usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PRIMITIVE_COLLECTION_KEY_ID: usize = 913usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PRIMITIVE_DEFAULT_ID: usize = 914usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PRIVATE_KEYWORD_ID: usize = 915usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PROCESS_STREAM_WRITE_ID: usize = 916usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_PROTECTED_ID: usize = 917usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_SINGLE_USE_CONST_ID: usize = 918usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_SINGLE_USE_INTERFACE_ID: usize = 919usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_STATIC_WITH_THIS_ARGS_ID: usize = 920usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_STRING_ERROR_ID: usize = 921usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_STRING_RAW_ID: usize = 922usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_TAGGED_TEMPLATE_ID: usize = 923usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_TRACKED_CLOSE_ID: usize = 924usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_USELESS_TEMPLATE_CAST_ID: usize = 925usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_VOID_PROMISE_ID: usize = 926usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ZOD_DEFAULTS_ID: usize = 927usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_NO_ZOD_PASSTHROUGH_ID: usize = 928usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_PREFER_AWAIT_TO_CALLBACKS_ID: usize = 929usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_PREFER_SUPER_OVER_THIS_ID: usize = 930usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ABORT_RETHROW_ID: usize = 931usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ABORT_SIGNAL_ID: usize = 932usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ABORT_SIGNAL_IN_WHILE_ID: usize = 933usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ACCESS_MODIFIERS_ID: usize = 934usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ASYNC_DISPOSABLE_ID: usize = 935usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ASYNC_QUEUE_ID: usize = 936usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_CATCH_BINDING_ID: usize = 937usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_CONSTANT_ENV_KEY_ID: usize = 938usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_FS_UTF_8_ID: usize = 939usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_IO_INFRA_TAG_ID: usize = 940usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_IT_TIMEOUT_ID: usize = 941usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_LINK_SIGNAL_ID: usize = 942usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_LOGGER_CHILD_IN_SUPER_ID: usize = 943usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_OBJECT_PARAMS_ID: usize = 944usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_OS_EOL_ID: usize = 945usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_TRACK_ID: usize = 946usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_TYPE_ANNOTATION_ID: usize = 947usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ZOD_COMPILE_ID: usize = 948usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_ZOD_DESCRIBE_ID: usize = 949usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_SUPER_FIRST_STATEMENT_ID: usize = 950usize;
+const CUSTOM_TSGOLINT_OXLINT_RULES_ZOD_SCHEMAS_FILE_ONLY_ID: usize = 951usize;
+static RULE_NAMES: [&str; 952usize] = [
     ImportConsistentTypeSpecifierStyle::NAME,
     ImportDefault::NAME,
     ImportExport::NAME,
@@ -3797,6 +3809,7 @@ static RULE_NAMES: [&str; 948usize] = [
     CustomTsgolintOxlintRulesLinkSignalFirstStatement::NAME,
     CustomTsgolintOxlintRulesLoggerNameMatchesClass::NAME,
     CustomTsgolintOxlintRulesNewOnlyInConstructor::NAME,
+    CustomTsgolintOxlintRulesNoAccessors::NAME,
     CustomTsgolintOxlintRulesNoAnonymousFunctions::NAME,
     CustomTsgolintOxlintRulesNoArrayLengthAssignment::NAME,
     CustomTsgolintOxlintRulesNoAsyncGlobalFunctions::NAME,
@@ -3808,6 +3821,7 @@ static RULE_NAMES: [&str; 948usize] = [
     CustomTsgolintOxlintRulesNoComments::NAME,
     CustomTsgolintOxlintRulesNoCurl::NAME,
     CustomTsgolintOxlintRulesNoDisposeAssignment::NAME,
+    CustomTsgolintOxlintRulesNoDynamicMemberCall::NAME,
     CustomTsgolintOxlintRulesNoExportRename::NAME,
     CustomTsgolintOxlintRulesNoGlobalFunctions::NAME,
     CustomTsgolintOxlintRulesNoImportSideEffects::NAME,
@@ -3824,6 +3838,7 @@ static RULE_NAMES: [&str; 948usize] = [
     CustomTsgolintOxlintRulesNoStaticWithThisArgs::NAME,
     CustomTsgolintOxlintRulesNoStringError::NAME,
     CustomTsgolintOxlintRulesNoStringRaw::NAME,
+    CustomTsgolintOxlintRulesNoTaggedTemplate::NAME,
     CustomTsgolintOxlintRulesNoTrackedClose::NAME,
     CustomTsgolintOxlintRulesNoUselessTemplateCast::NAME,
     CustomTsgolintOxlintRulesNoVoidPromise::NAME,
@@ -3840,6 +3855,7 @@ static RULE_NAMES: [&str; 948usize] = [
     CustomTsgolintOxlintRulesRequireCatchBinding::NAME,
     CustomTsgolintOxlintRulesRequireConstantEnvKey::NAME,
     CustomTsgolintOxlintRulesRequireFsUtf8::NAME,
+    CustomTsgolintOxlintRulesRequireIoInfraTag::NAME,
     CustomTsgolintOxlintRulesRequireItTimeout::NAME,
     CustomTsgolintOxlintRulesRequireLinkSignal::NAME,
     CustomTsgolintOxlintRulesRequireLoggerChildInSuper::NAME,
@@ -4901,6 +4917,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(_) => {
                 CUSTOM_TSGOLINT_OXLINT_RULES_NEW_ONLY_IN_CONSTRUCTOR_ID
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => {
+                CUSTOM_TSGOLINT_OXLINT_RULES_NO_ACCESSORS_ID
+            }
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 CUSTOM_TSGOLINT_OXLINT_RULES_NO_ANONYMOUS_FUNCTIONS_ID
             }
@@ -4931,6 +4950,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoCurl(_) => CUSTOM_TSGOLINT_OXLINT_RULES_NO_CURL_ID,
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => {
                 CUSTOM_TSGOLINT_OXLINT_RULES_NO_DISPOSE_ASSIGNMENT_ID
+            }
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => {
+                CUSTOM_TSGOLINT_OXLINT_RULES_NO_DYNAMIC_MEMBER_CALL_ID
             }
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => {
                 CUSTOM_TSGOLINT_OXLINT_RULES_NO_EXPORT_RENAME_ID
@@ -4980,6 +5002,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStringRaw(_) => {
                 CUSTOM_TSGOLINT_OXLINT_RULES_NO_STRING_RAW_ID
             }
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => {
+                CUSTOM_TSGOLINT_OXLINT_RULES_NO_TAGGED_TEMPLATE_ID
+            }
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => {
                 CUSTOM_TSGOLINT_OXLINT_RULES_NO_TRACKED_CLOSE_ID
             }
@@ -5027,6 +5052,9 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => {
                 CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_FS_UTF_8_ID
+            }
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => {
+                CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_IO_INFRA_TAG_ID
             }
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => {
                 CUSTOM_TSGOLINT_OXLINT_RULES_REQUIRE_IT_TIMEOUT_ID
@@ -6162,6 +6190,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(_) => {
                 CustomTsgolintOxlintRulesNewOnlyInConstructor::CATEGORY
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => {
+                CustomTsgolintOxlintRulesNoAccessors::CATEGORY
+            }
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 CustomTsgolintOxlintRulesNoAnonymousFunctions::CATEGORY
             }
@@ -6192,6 +6223,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoCurl(_) => CustomTsgolintOxlintRulesNoCurl::CATEGORY,
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => {
                 CustomTsgolintOxlintRulesNoDisposeAssignment::CATEGORY
+            }
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => {
+                CustomTsgolintOxlintRulesNoDynamicMemberCall::CATEGORY
             }
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => {
                 CustomTsgolintOxlintRulesNoExportRename::CATEGORY
@@ -6241,6 +6275,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStringRaw(_) => {
                 CustomTsgolintOxlintRulesNoStringRaw::CATEGORY
             }
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => {
+                CustomTsgolintOxlintRulesNoTaggedTemplate::CATEGORY
+            }
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => {
                 CustomTsgolintOxlintRulesNoTrackedClose::CATEGORY
             }
@@ -6288,6 +6325,9 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => {
                 CustomTsgolintOxlintRulesRequireFsUtf8::CATEGORY
+            }
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => {
+                CustomTsgolintOxlintRulesRequireIoInfraTag::CATEGORY
             }
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => {
                 CustomTsgolintOxlintRulesRequireItTimeout::CATEGORY
@@ -7353,6 +7393,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(_) => {
                 CustomTsgolintOxlintRulesNewOnlyInConstructor::FIX
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => {
+                CustomTsgolintOxlintRulesNoAccessors::FIX
+            }
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 CustomTsgolintOxlintRulesNoAnonymousFunctions::FIX
             }
@@ -7383,6 +7426,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoCurl(_) => CustomTsgolintOxlintRulesNoCurl::FIX,
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => {
                 CustomTsgolintOxlintRulesNoDisposeAssignment::FIX
+            }
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => {
+                CustomTsgolintOxlintRulesNoDynamicMemberCall::FIX
             }
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => {
                 CustomTsgolintOxlintRulesNoExportRename::FIX
@@ -7432,6 +7478,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStringRaw(_) => {
                 CustomTsgolintOxlintRulesNoStringRaw::FIX
             }
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => {
+                CustomTsgolintOxlintRulesNoTaggedTemplate::FIX
+            }
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => {
                 CustomTsgolintOxlintRulesNoTrackedClose::FIX
             }
@@ -7479,6 +7528,9 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => {
                 CustomTsgolintOxlintRulesRequireFsUtf8::FIX
+            }
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => {
+                CustomTsgolintOxlintRulesRequireIoInfraTag::FIX
             }
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => {
                 CustomTsgolintOxlintRulesRequireItTimeout::FIX
@@ -8840,6 +8892,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(_) => {
                 CustomTsgolintOxlintRulesNewOnlyInConstructor::documentation()
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => {
+                CustomTsgolintOxlintRulesNoAccessors::documentation()
+            }
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 CustomTsgolintOxlintRulesNoAnonymousFunctions::documentation()
             }
@@ -8872,6 +8927,9 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => {
                 CustomTsgolintOxlintRulesNoDisposeAssignment::documentation()
+            }
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => {
+                CustomTsgolintOxlintRulesNoDynamicMemberCall::documentation()
             }
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => {
                 CustomTsgolintOxlintRulesNoExportRename::documentation()
@@ -8921,6 +8979,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStringRaw(_) => {
                 CustomTsgolintOxlintRulesNoStringRaw::documentation()
             }
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => {
+                CustomTsgolintOxlintRulesNoTaggedTemplate::documentation()
+            }
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => {
                 CustomTsgolintOxlintRulesNoTrackedClose::documentation()
             }
@@ -8968,6 +9029,9 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => {
                 CustomTsgolintOxlintRulesRequireFsUtf8::documentation()
+            }
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => {
+                CustomTsgolintOxlintRulesRequireIoInfraTag::documentation()
             }
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => {
                 CustomTsgolintOxlintRulesRequireItTimeout::documentation()
@@ -11593,6 +11657,10 @@ impl RuleEnum {
                 CustomTsgolintOxlintRulesNewOnlyInConstructor::config_schema(generator)
                     .or_else(|| CustomTsgolintOxlintRulesNewOnlyInConstructor::schema(generator))
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => {
+                CustomTsgolintOxlintRulesNoAccessors::config_schema(generator)
+                    .or_else(|| CustomTsgolintOxlintRulesNoAccessors::schema(generator))
+            }
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 CustomTsgolintOxlintRulesNoAnonymousFunctions::config_schema(generator)
                     .or_else(|| CustomTsgolintOxlintRulesNoAnonymousFunctions::schema(generator))
@@ -11637,6 +11705,10 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => {
                 CustomTsgolintOxlintRulesNoDisposeAssignment::config_schema(generator)
                     .or_else(|| CustomTsgolintOxlintRulesNoDisposeAssignment::schema(generator))
+            }
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => {
+                CustomTsgolintOxlintRulesNoDynamicMemberCall::config_schema(generator)
+                    .or_else(|| CustomTsgolintOxlintRulesNoDynamicMemberCall::schema(generator))
             }
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => {
                 CustomTsgolintOxlintRulesNoExportRename::config_schema(generator)
@@ -11703,6 +11775,10 @@ impl RuleEnum {
                 CustomTsgolintOxlintRulesNoStringRaw::config_schema(generator)
                     .or_else(|| CustomTsgolintOxlintRulesNoStringRaw::schema(generator))
             }
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => {
+                CustomTsgolintOxlintRulesNoTaggedTemplate::config_schema(generator)
+                    .or_else(|| CustomTsgolintOxlintRulesNoTaggedTemplate::schema(generator))
+            }
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => {
                 CustomTsgolintOxlintRulesNoTrackedClose::config_schema(generator)
                     .or_else(|| CustomTsgolintOxlintRulesNoTrackedClose::schema(generator))
@@ -11768,6 +11844,10 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => {
                 CustomTsgolintOxlintRulesRequireFsUtf8::config_schema(generator)
                     .or_else(|| CustomTsgolintOxlintRulesRequireFsUtf8::schema(generator))
+            }
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => {
+                CustomTsgolintOxlintRulesRequireIoInfraTag::config_schema(generator)
+                    .or_else(|| CustomTsgolintOxlintRulesRequireIoInfraTag::schema(generator))
             }
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => {
                 CustomTsgolintOxlintRulesRequireItTimeout::config_schema(generator)
@@ -12721,6 +12801,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(_) => {
                 "custom_tsgolint_oxlint_rules"
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 "custom_tsgolint_oxlint_rules"
             }
@@ -12744,6 +12825,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoComments(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoCurl(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => "custom_tsgolint_oxlint_rules",
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoGlobalFunctions(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoImportSideEffects(_) => "custom_tsgolint_oxlint_rules",
@@ -12772,6 +12854,7 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesNoStringError(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoStringRaw(_) => "custom_tsgolint_oxlint_rules",
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesNoUselessTemplateCast(_) => {
                 "custom_tsgolint_oxlint_rules"
@@ -12800,6 +12883,7 @@ impl RuleEnum {
                 "custom_tsgolint_oxlint_rules"
             }
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => "custom_tsgolint_oxlint_rules",
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesRequireLinkSignal(_) => "custom_tsgolint_oxlint_rules",
             Self::CustomTsgolintOxlintRulesRequireLoggerChildInSuper(_) => {
@@ -14934,6 +15018,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesLinkSignalFirstStatement(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesLoggerNameMatchesClass(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(rule) => rule.run(node, ctx),
+            Self::CustomTsgolintOxlintRulesNoAccessors(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoArrayLengthAssignment(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoAsyncGlobalFunctions(rule) => rule.run(node, ctx),
@@ -14945,6 +15030,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoComments(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoCurl(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(rule) => rule.run(node, ctx),
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoExportRename(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoGlobalFunctions(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoImportSideEffects(rule) => rule.run(node, ctx),
@@ -14961,6 +15047,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStaticWithThisArgs(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoStringError(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoStringRaw(rule) => rule.run(node, ctx),
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoTrackedClose(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoUselessTemplateCast(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesNoVoidPromise(rule) => rule.run(node, ctx),
@@ -14977,6 +15064,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesRequireCatchBinding(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesRequireConstantEnvKey(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(rule) => rule.run(node, ctx),
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesRequireItTimeout(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesRequireLinkSignal(rule) => rule.run(node, ctx),
             Self::CustomTsgolintOxlintRulesRequireLoggerChildInSuper(rule) => rule.run(node, ctx),
@@ -15899,6 +15987,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesLinkSignalFirstStatement(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesLoggerNameMatchesClass(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(rule) => rule.run_once(ctx),
+            Self::CustomTsgolintOxlintRulesNoAccessors(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoArrayLengthAssignment(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoAsyncGlobalFunctions(rule) => rule.run_once(ctx),
@@ -15910,6 +15999,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoComments(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoCurl(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(rule) => rule.run_once(ctx),
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoExportRename(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoGlobalFunctions(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoImportSideEffects(rule) => rule.run_once(ctx),
@@ -15926,6 +16016,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStaticWithThisArgs(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoStringError(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoStringRaw(rule) => rule.run_once(ctx),
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoTrackedClose(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoUselessTemplateCast(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesNoVoidPromise(rule) => rule.run_once(ctx),
@@ -15942,6 +16033,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesRequireCatchBinding(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesRequireConstantEnvKey(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(rule) => rule.run_once(ctx),
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesRequireItTimeout(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesRequireLinkSignal(rule) => rule.run_once(ctx),
             Self::CustomTsgolintOxlintRulesRequireLoggerChildInSuper(rule) => rule.run_once(ctx),
@@ -16862,6 +16954,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesLinkSignalFirstStatement(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesLoggerNameMatchesClass(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(rule) => rule.should_run(ctx),
+            Self::CustomTsgolintOxlintRulesNoAccessors(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoArrayLengthAssignment(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoAsyncGlobalFunctions(rule) => rule.should_run(ctx),
@@ -16873,6 +16966,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoComments(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoCurl(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(rule) => rule.should_run(ctx),
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoExportRename(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoGlobalFunctions(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoImportSideEffects(rule) => rule.should_run(ctx),
@@ -16889,6 +16983,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStaticWithThisArgs(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoStringError(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoStringRaw(rule) => rule.should_run(ctx),
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoTrackedClose(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoUselessTemplateCast(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesNoVoidPromise(rule) => rule.should_run(ctx),
@@ -16905,6 +17000,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesRequireCatchBinding(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesRequireConstantEnvKey(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(rule) => rule.should_run(ctx),
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesRequireItTimeout(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesRequireLinkSignal(rule) => rule.should_run(ctx),
             Self::CustomTsgolintOxlintRulesRequireLoggerChildInSuper(rule) => rule.should_run(ctx),
@@ -17971,6 +18067,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(_) => {
                 CustomTsgolintOxlintRulesNewOnlyInConstructor::FLAGS
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => {
+                CustomTsgolintOxlintRulesNoAccessors::FLAGS
+            }
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 CustomTsgolintOxlintRulesNoAnonymousFunctions::FLAGS
             }
@@ -18001,6 +18100,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoCurl(_) => CustomTsgolintOxlintRulesNoCurl::FLAGS,
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => {
                 CustomTsgolintOxlintRulesNoDisposeAssignment::FLAGS
+            }
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => {
+                CustomTsgolintOxlintRulesNoDynamicMemberCall::FLAGS
             }
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => {
                 CustomTsgolintOxlintRulesNoExportRename::FLAGS
@@ -18050,6 +18152,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStringRaw(_) => {
                 CustomTsgolintOxlintRulesNoStringRaw::FLAGS
             }
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => {
+                CustomTsgolintOxlintRulesNoTaggedTemplate::FLAGS
+            }
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => {
                 CustomTsgolintOxlintRulesNoTrackedClose::FLAGS
             }
@@ -18097,6 +18202,9 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => {
                 CustomTsgolintOxlintRulesRequireFsUtf8::FLAGS
+            }
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => {
+                CustomTsgolintOxlintRulesRequireIoInfraTag::FLAGS
             }
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => {
                 CustomTsgolintOxlintRulesRequireItTimeout::FLAGS
@@ -19238,6 +19346,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(_) => {
                 CustomTsgolintOxlintRulesNewOnlyInConstructor::VERSION
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => {
+                CustomTsgolintOxlintRulesNoAccessors::VERSION
+            }
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 CustomTsgolintOxlintRulesNoAnonymousFunctions::VERSION
             }
@@ -19268,6 +19379,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoCurl(_) => CustomTsgolintOxlintRulesNoCurl::VERSION,
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => {
                 CustomTsgolintOxlintRulesNoDisposeAssignment::VERSION
+            }
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => {
+                CustomTsgolintOxlintRulesNoDynamicMemberCall::VERSION
             }
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => {
                 CustomTsgolintOxlintRulesNoExportRename::VERSION
@@ -19317,6 +19431,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStringRaw(_) => {
                 CustomTsgolintOxlintRulesNoStringRaw::VERSION
             }
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => {
+                CustomTsgolintOxlintRulesNoTaggedTemplate::VERSION
+            }
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => {
                 CustomTsgolintOxlintRulesNoTrackedClose::VERSION
             }
@@ -19364,6 +19481,9 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => {
                 CustomTsgolintOxlintRulesRequireFsUtf8::VERSION
+            }
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => {
+                CustomTsgolintOxlintRulesRequireIoInfraTag::VERSION
             }
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => {
                 CustomTsgolintOxlintRulesRequireItTimeout::VERSION
@@ -20434,6 +20554,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(_) => {
                 CustomTsgolintOxlintRulesNewOnlyInConstructor::INFO
             }
+            Self::CustomTsgolintOxlintRulesNoAccessors(_) => {
+                CustomTsgolintOxlintRulesNoAccessors::INFO
+            }
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(_) => {
                 CustomTsgolintOxlintRulesNoAnonymousFunctions::INFO
             }
@@ -20464,6 +20587,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoCurl(_) => CustomTsgolintOxlintRulesNoCurl::INFO,
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(_) => {
                 CustomTsgolintOxlintRulesNoDisposeAssignment::INFO
+            }
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(_) => {
+                CustomTsgolintOxlintRulesNoDynamicMemberCall::INFO
             }
             Self::CustomTsgolintOxlintRulesNoExportRename(_) => {
                 CustomTsgolintOxlintRulesNoExportRename::INFO
@@ -20513,6 +20639,9 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStringRaw(_) => {
                 CustomTsgolintOxlintRulesNoStringRaw::INFO
             }
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(_) => {
+                CustomTsgolintOxlintRulesNoTaggedTemplate::INFO
+            }
             Self::CustomTsgolintOxlintRulesNoTrackedClose(_) => {
                 CustomTsgolintOxlintRulesNoTrackedClose::INFO
             }
@@ -20560,6 +20689,9 @@ impl RuleEnum {
             }
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(_) => {
                 CustomTsgolintOxlintRulesRequireFsUtf8::INFO
+            }
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(_) => {
+                CustomTsgolintOxlintRulesRequireIoInfraTag::INFO
             }
             Self::CustomTsgolintOxlintRulesRequireItTimeout(_) => {
                 CustomTsgolintOxlintRulesRequireItTimeout::INFO
@@ -21497,6 +21629,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesLinkSignalFirstStatement(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesLoggerNameMatchesClass(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(rule) => rule.types_info(),
+            Self::CustomTsgolintOxlintRulesNoAccessors(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoArrayLengthAssignment(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoAsyncGlobalFunctions(rule) => rule.types_info(),
@@ -21508,6 +21641,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoComments(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoCurl(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(rule) => rule.types_info(),
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoExportRename(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoGlobalFunctions(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoImportSideEffects(rule) => rule.types_info(),
@@ -21524,6 +21658,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStaticWithThisArgs(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoStringError(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoStringRaw(rule) => rule.types_info(),
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoTrackedClose(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoUselessTemplateCast(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesNoVoidPromise(rule) => rule.types_info(),
@@ -21540,6 +21675,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesRequireCatchBinding(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesRequireConstantEnvKey(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(rule) => rule.types_info(),
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesRequireItTimeout(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesRequireLinkSignal(rule) => rule.types_info(),
             Self::CustomTsgolintOxlintRulesRequireLoggerChildInSuper(rule) => rule.types_info(),
@@ -22449,6 +22585,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesLinkSignalFirstStatement(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesLoggerNameMatchesClass(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNewOnlyInConstructor(rule) => rule.run_info(),
+            Self::CustomTsgolintOxlintRulesNoAccessors(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoAnonymousFunctions(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoArrayLengthAssignment(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoAsyncGlobalFunctions(rule) => rule.run_info(),
@@ -22460,6 +22597,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoComments(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoCurl(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoDisposeAssignment(rule) => rule.run_info(),
+            Self::CustomTsgolintOxlintRulesNoDynamicMemberCall(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoExportRename(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoGlobalFunctions(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoImportSideEffects(rule) => rule.run_info(),
@@ -22476,6 +22614,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesNoStaticWithThisArgs(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoStringError(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoStringRaw(rule) => rule.run_info(),
+            Self::CustomTsgolintOxlintRulesNoTaggedTemplate(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoTrackedClose(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoUselessTemplateCast(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesNoVoidPromise(rule) => rule.run_info(),
@@ -22492,6 +22631,7 @@ impl RuleEnum {
             Self::CustomTsgolintOxlintRulesRequireCatchBinding(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesRequireConstantEnvKey(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesRequireFsUtf8(rule) => rule.run_info(),
+            Self::CustomTsgolintOxlintRulesRequireIoInfraTag(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesRequireItTimeout(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesRequireLinkSignal(rule) => rule.run_info(),
             Self::CustomTsgolintOxlintRulesRequireLoggerChildInSuper(rule) => rule.run_info(),
@@ -23555,6 +23695,9 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::CustomTsgolintOxlintRulesNewOnlyInConstructor(
             CustomTsgolintOxlintRulesNewOnlyInConstructor::default(),
         ),
+        RuleEnum::CustomTsgolintOxlintRulesNoAccessors(
+            CustomTsgolintOxlintRulesNoAccessors::default(),
+        ),
         RuleEnum::CustomTsgolintOxlintRulesNoAnonymousFunctions(
             CustomTsgolintOxlintRulesNoAnonymousFunctions::default(),
         ),
@@ -23585,6 +23728,9 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::CustomTsgolintOxlintRulesNoCurl(CustomTsgolintOxlintRulesNoCurl::default()),
         RuleEnum::CustomTsgolintOxlintRulesNoDisposeAssignment(
             CustomTsgolintOxlintRulesNoDisposeAssignment::default(),
+        ),
+        RuleEnum::CustomTsgolintOxlintRulesNoDynamicMemberCall(
+            CustomTsgolintOxlintRulesNoDynamicMemberCall::default(),
         ),
         RuleEnum::CustomTsgolintOxlintRulesNoExportRename(
             CustomTsgolintOxlintRulesNoExportRename::default(),
@@ -23634,6 +23780,9 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         RuleEnum::CustomTsgolintOxlintRulesNoStringRaw(
             CustomTsgolintOxlintRulesNoStringRaw::default(),
         ),
+        RuleEnum::CustomTsgolintOxlintRulesNoTaggedTemplate(
+            CustomTsgolintOxlintRulesNoTaggedTemplate::default(),
+        ),
         RuleEnum::CustomTsgolintOxlintRulesNoTrackedClose(
             CustomTsgolintOxlintRulesNoTrackedClose::default(),
         ),
@@ -23681,6 +23830,9 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
         ),
         RuleEnum::CustomTsgolintOxlintRulesRequireFsUtf8(
             CustomTsgolintOxlintRulesRequireFsUtf8::default(),
+        ),
+        RuleEnum::CustomTsgolintOxlintRulesRequireIoInfraTag(
+            CustomTsgolintOxlintRulesRequireIoInfraTag::default(),
         ),
         RuleEnum::CustomTsgolintOxlintRulesRequireItTimeout(
             CustomTsgolintOxlintRulesRequireItTimeout::default(),

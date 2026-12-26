@@ -8,7 +8,7 @@ pub struct NoComments;
 declare_oxc_lint!(
     /// ### What it does
     ///
-    /// Disallows every comment except lint control, type-checker directives, triple-slash references, and the shebang.
+    /// Disallows every comment except lint control, type-checker directives, triple-slash references, the shebang, and a JSDoc whose only content is the `@io-infra <mode>` tag that `require-io-infra-tag` asks for.
     ///
     /// ### Why is this bad?
     ///
