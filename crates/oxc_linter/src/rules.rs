@@ -1063,6 +1063,7 @@ pub(crate) mod custom_tsgolint_oxlint_rules {
     pub mod require_logger_child_in_super;
     pub mod require_object_params;
     pub mod require_os_eol;
+    pub mod require_redis_abort_signal;
     pub mod require_track;
     pub mod require_type_annotation;
     pub mod require_zod_compile;
