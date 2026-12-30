@@ -15,7 +15,7 @@ use oxc_span::{GetSpan, SPAN};
 use oxc_str::static_ident;
 use oxc_syntax::{
     identifier::is_identifier_name_patched,
-    operator::{BinaryOperator, UnaryOperator},
+    operator::{BinaryOperator, UnaryOperator, UpdateOperator},
     precedence::GetPrecedence,
 };
 
@@ -742,7 +742,7 @@ impl<'a> PeepholeOptimizations {
         let SimpleAssignmentTarget::AssignmentTargetIdentifier(updated) = &update.argument else {
             return;
         };
-        if updated.name != index.name {
+        if update.operator != UpdateOperator::Increment || updated.name != index.name {
             return;
         }
 
@@ -764,6 +764,11 @@ impl<'a> PeepholeOptimizations {
         let Some(ForStatementInit::VariableDeclaration(var_init)) = &mut for_stmt.init else {
             return;
         };
+        // A const index throws on update. A using declaration additionally
+        // performs resource acquisition before the first iteration.
+        if !matches!(var_init.kind, VariableDeclarationKind::Var | VariableDeclarationKind::Let) {
+            return;
+        }
         let leading_var_count = if var_init.kind.is_var() {
             var_init.declarations.iter().take_while(|decl| decl.init.is_none()).count()
         } else {
@@ -1036,7 +1041,16 @@ impl<'a> PeepholeOptimizations {
             _ => return,
         };
         let replacement = match (name, args.as_mut_slice()) {
-            ("Object", []) => Expression::new_object_expression(span, [], ctx),
+            ("Object", [] | [Argument::NullLiteral(_)]) => {
+                Expression::new_object_expression(span, [], ctx)
+            }
+            ("Object", [arg])
+                if arg
+                    .as_expression()
+                    .is_some_and(|arg| arg.is_void_0() || ctx.is_global_expr("undefined", arg)) =>
+            {
+                Expression::new_object_expression(span, [], ctx)
+            }
             ("Array", []) => Expression::new_array_expression(span, [], ctx),
             ("Array", [arg]) => {
                 let Some(arg) = arg.as_expression_mut() else { return };
@@ -1297,7 +1311,9 @@ impl<'a> PeepholeOptimizations {
         ctx: &mut TraverseCtx<'a>,
     ) {
         let Expression::CallExpression(inner_call) = &mut expr.callee else { return };
-        if inner_call.optional || inner_call.arguments.len() != 1 {
+        // Object(null) and Object(undefined) produce non-callable objects. An optional
+        // call must still evaluate its arguments and throw instead of short-circuiting.
+        if expr.optional || inner_call.optional || inner_call.arguments.len() != 1 {
             return;
         }
         if !ctx.is_global_expr("Object", &inner_call.callee) {

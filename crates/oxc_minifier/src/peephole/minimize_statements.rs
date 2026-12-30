@@ -103,8 +103,49 @@ impl<'a> PeepholeOptimizations {
         let dirty_since = ctx.state.pass_changes.dirty_symbols.len();
         let was_recording =
             std::mem::replace(&mut ctx.state.pass_changes.record_dirty_symbols, true);
+        let mut new_stmts = Self::minimize_statement_list(stmts.take_in(ctx), ctx);
+
+        // Drop a trailing unconditional jump statement if applicable
+        if let Some(last_stmt) = new_stmts.last()
+            && Self::can_remove_termination_statement(last_stmt, ctx)
+        {
+            let dropped = new_stmts.pop().unwrap();
+            ctx.drop_statement(&dropped);
+        }
+        if !ctx.is_tree_shake_only() && ctx.parent().is_function_body() {
+            Self::drop_trailing_jump_in_statements(&mut new_stmts, Jump::Return(&None), ctx);
+        }
+        if ctx.state.pass_changes.dirty_symbols.len() > dirty_since {
+            Self::drain_dirty_declarators(&mut new_stmts, dirty_since, ctx);
+            // A nested call leaves its records to the enclosing list.
+            if !was_recording {
+                ctx.state.pass_changes.dirty_symbols.truncate(dirty_since);
+            }
+        }
+        ctx.state.pass_changes.record_dirty_symbols = was_recording;
+        if ctx.options().join_vars
+            && new_stmts.len() >= 3
+            && !ctx.current_scope_flags().contains_direct_eval()
+        {
+            Self::join_bare_lets(&mut new_stmts, ctx);
+        }
+        *stmts = new_stmts;
+    }
+
+    fn minimize_statement_list(
+        mut stmts: ArenaVec<'a, Statement<'a>>,
+        ctx: &mut TraverseCtx<'a>,
+    ) -> ArenaVec<'a, Statement<'a>> {
+        // With no following statements to consume, reuse the input buffer for the result.
+        if stmts.len() == 1 {
+            let stmt = stmts.pop().unwrap();
+            let mut pending = ArenaVec::new_in(ctx).into_iter();
+            Self::minimize_statement(stmt, &mut pending, &mut stmts, ctx);
+            return stmts;
+        }
+
         let mut new_stmts = ArenaVec::with_capacity_in(stmts.len(), ctx);
-        let mut old_stmts = stmts.take_in(ctx).into_iter();
+        let mut old_stmts = stmts.into_iter();
         let mut is_control_flow_dead = false;
         let mut keep_var = KeepVar::new();
         let mut identity_drops = 0u32;
@@ -159,32 +200,7 @@ impl<'a> PeepholeOptimizations {
                 None => ctx.notice_change(),
             }
         }
-
-        // Drop a trailing unconditional jump statement if applicable
-        if let Some(last_stmt) = new_stmts.last()
-            && Self::can_remove_termination_statement(last_stmt, ctx)
-        {
-            let dropped = new_stmts.pop().unwrap();
-            ctx.drop_statement(&dropped);
-        }
-        if !ctx.is_tree_shake_only() && ctx.parent().is_function_body() {
-            Self::drop_trailing_jump_in_statements(&mut new_stmts, Jump::Return(&None), ctx);
-        }
-        if ctx.state.pass_changes.dirty_symbols.len() > dirty_since {
-            Self::drain_dirty_declarators(&mut new_stmts, dirty_since, ctx);
-            // A nested call leaves its records to the enclosing list.
-            if !was_recording {
-                ctx.state.pass_changes.dirty_symbols.truncate(dirty_since);
-            }
-        }
-        ctx.state.pass_changes.record_dirty_symbols = was_recording;
-        if ctx.options().join_vars
-            && new_stmts.len() >= 3
-            && !ctx.current_scope_flags().contains_direct_eval()
-        {
-            Self::join_bare_lets(&mut new_stmts, ctx);
-        }
-        *stmts = new_stmts;
+        new_stmts
     }
 
     /// React Compiler emits `let a; if (...) ...; let b; if (...) ...` (#31309).
@@ -738,10 +754,10 @@ impl<'a> PeepholeOptimizations {
     }
 
     /// Merge a single assignment into a matching uninitialized declarator of the
-    /// variable declaration that immediately precedes it in `result`.
+    /// immediately preceding variable declaration.
     fn merge_assignment_to_declaration(
         assign_expr: &mut AssignmentExpression<'a>,
-        result: &mut ArenaVec<'a, Statement<'a>>,
+        var_decl: &mut VariableDeclaration<'a>,
         ctx: &TraverseCtx<'a>,
     ) -> bool {
         if assign_expr.operator != AssignmentOperator::Assign {
@@ -750,20 +766,18 @@ impl<'a> PeepholeOptimizations {
         let AssignmentTarget::AssignmentTargetIdentifier(id) = &assign_expr.left else {
             return false;
         };
-        let Some(Statement::VariableDeclaration(var_decl)) = result.last_mut() else {
+        let Some(target) = ctx.scoping().get_reference(id.reference_id()).symbol_id() else {
             return false;
         };
-        if !matches!(&var_decl.kind, VariableDeclarationKind::Var | VariableDeclarationKind::Let) {
-            return false;
-        }
         let declaration_kind = var_decl.kind;
         for decl in var_decl.declarations.iter_mut().rev() {
-            let BindingPattern::BindingIdentifier(kind) = &decl.id else {
+            let BindingPattern::BindingIdentifier(binding) = &decl.id else {
                 break;
             };
-            if kind.name == id.name {
+            if binding.symbol_id() == target {
                 if decl.init.is_none()
-                    && (declaration_kind.is_var() || assign_expr.right.is_literal_value(true, ctx))
+                    && (declaration_kind.is_var()
+                        || Self::can_merge_let_initializer(&assign_expr.right, target, ctx))
                 {
                     // "var a; a = b();" => "var a = b();"
                     decl.init = Some(assign_expr.right.take_in(ctx));
@@ -783,12 +797,28 @@ impl<'a> PeepholeOptimizations {
                 break;
             }
             // should not move assignment above other variables for let
-            // this could cause TDZ errors (e.g. `let a, b; b = a;`)
+            // this could cause TDZ errors (e.g. `let a, b; a = b;`)
             if declaration_kind == VariableDeclarationKind::Let {
                 break;
             }
         }
         false
+    }
+
+    fn can_merge_let_initializer(
+        rhs: &Expression<'a>,
+        target: SymbolId,
+        ctx: &TraverseCtx<'a>,
+    ) -> bool {
+        if rhs.is_literal_value(true, ctx) {
+            return true;
+        }
+        // Moving the read into the initializer puts the target in its TDZ.
+        // An import can resolve back to the target through a module cycle.
+        let Expression::Identifier(id) = rhs else { return false };
+        Self::collapsible_local(id, ctx).is_some_and(|source| {
+            source != target && !ctx.scoping().symbol_flags(source).is_import()
+        })
     }
 
     /// Fold leading assignments in `expr` into the variable declaration.
@@ -800,7 +830,15 @@ impl<'a> PeepholeOptimizations {
     ) -> bool {
         let deferred_sequence =
             !ctx.is_tree_shake_only() && Self::starts_with_plain_assignment(expr);
-        if Self::try_merge_leading_assignments(expr, value_is_discarded, result, ctx) {
+        let previous = match result.last_mut() {
+            Some(Statement::ExportDeclaration(export)) => Some(&mut export.declaration),
+            Some(stmt) => stmt.as_declaration_mut(),
+            None => None,
+        };
+        if let Some(Declaration::VariableDeclaration(decl)) = previous
+            && matches!(decl.kind, VariableDeclarationKind::Var | VariableDeclarationKind::Let)
+            && Self::try_merge_leading_assignments(expr, value_is_discarded, decl, ctx)
+        {
             return true;
         }
         if deferred_sequence {
@@ -822,17 +860,13 @@ impl<'a> PeepholeOptimizations {
     fn try_merge_leading_assignments(
         expr: &mut Expression<'a>,
         value_is_discarded: bool,
-        result: &mut ArenaVec<'a, Statement<'a>>,
+        decl: &mut VariableDeclaration<'a>,
         ctx: &mut TraverseCtx<'a>,
     ) -> bool {
-        let Some(Statement::VariableDeclaration(_)) = result.last() else {
-            return false;
-        };
-
         match expr {
             // "var a; a = b();" => "var a = b();"
             Expression::AssignmentExpression(assign_expr) if value_is_discarded => {
-                Self::merge_assignment_to_declaration(assign_expr, result, ctx)
+                Self::merge_assignment_to_declaration(assign_expr, decl, ctx)
             }
             // "var a; return a = b(), c;" => "var a = b(); return c;"
             Expression::SequenceExpression(sequence_expr) => {
@@ -841,10 +875,10 @@ impl<'a> PeepholeOptimizations {
                 let first_non_merged_index =
                     sequence_expr.expressions.iter_mut().take(limit).position(|expr| match expr {
                         Expression::AssignmentExpression(assign_expr) => {
-                            !Self::merge_assignment_to_declaration(assign_expr, result, ctx)
+                            !Self::merge_assignment_to_declaration(assign_expr, decl, ctx)
                         }
                         Expression::SequenceExpression(_) => {
-                            !Self::try_merge_leading_assignments(expr, true, result, ctx)
+                            !Self::try_merge_leading_assignments(expr, true, decl, ctx)
                         }
                         _ => true,
                     });
@@ -1888,6 +1922,11 @@ impl<'a, 'b> SingleUseSubstituter<'a, 'b> {
         substituter.visit_expr(target_expr) == ControlFlow::Break(true)
     }
 
+    fn replacement_may_change(&self) -> bool {
+        !self.replacement.is_literal_value(true, self.ctx)
+            && PeepholeOptimizations::member_part_blocks_reorder(self.replacement, self.ctx)
+    }
+
     /// Returns `ControlFlow::Break(true)` when the expression is successfully replaced.
     /// Returns `ControlFlow::Break(false)` when the expression is not replaced, and cannot try the subsequent expressions.
     /// Returns `ControlFlow::Continue(())` when the expression is not replaced, and can try the subsequent expressions.
@@ -1940,12 +1979,16 @@ impl<'a, 'b> SingleUseSubstituter<'a, 'b> {
                 self.ctx.state.move_comments(source_id, import_expr.source.node_id());
                 result?;
 
-                // The "import()" expression has side effects but the side effects are
-                // always asynchronous so there is no way for the side effects to modify
-                // the replacement value. So it's ok to reorder the replacement value
-                // past the "import()" expression assuming everything else checks out.
+                // Loading is asynchronous, but specifier conversion and option
+                // evaluation (including attribute getters) happen synchronously.
+                let may_run_user_code = import_expr.options.is_some()
+                    || matches!(
+                        import_expr.source.value_type(self.ctx),
+                        ValueType::Object | ValueType::Undetermined
+                    );
                 if !self.replacement_has_side_effect
                     && !import_expr.source.may_have_side_effects(self.ctx)
+                    && (!may_run_user_code || !self.replacement_may_change())
                 {
                     return ControlFlow::Continue(());
                 }
@@ -1985,18 +2028,20 @@ impl<'a, 'b> SingleUseSubstituter<'a, 'b> {
                     // ```
                     return ControlFlow::Break(false);
                 }
-                if assign_expr.operator != AssignmentOperator::Assign
-                    && self.replacement_has_side_effect
-                {
-                    // If this is a read-modify-write assignment and the replacement has side
-                    // effects, don't reorder it past the assignment target. The assignment
-                    // target is being read so it may be changed by the side effect. For
-                    // example, "fn()" may change "foo" here:
-                    // ```js
-                    // let a = fn();
-                    // foo += a;
-                    // ```
-                    return ControlFlow::Break(false);
+                if assign_expr.operator != AssignmentOperator::Assign {
+                    // A replacement can change the target before its read. Conversely,
+                    // GetValue can invoke a getter that changes a saved RHS value.
+                    let read_may_have_effects = match &assign_expr.left {
+                        AssignmentTarget::AssignmentTargetIdentifier(id) => {
+                            id.may_have_side_effects(self.ctx)
+                        }
+                        _ => true,
+                    };
+                    if self.replacement_has_side_effect
+                        || (read_may_have_effects && self.replacement_may_change())
+                    {
+                        return ControlFlow::Break(false);
+                    }
                 }
                 if self.replacement_has_side_effect {
                     // If the assignment target may depend on side effects of the replacement,

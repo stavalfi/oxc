@@ -320,6 +320,12 @@ fn iife_scope_is_dissolved_in_the_same_pass() {
 
 #[test]
 fn function_iife_scope() {
+    test_same_options_source_type(
+        "function f() { let x; return (() => eval('var x'))() }",
+        SourceType::script(),
+        &default_options(),
+    );
+    test("use((() => eval(code))())", "use(eval(code))");
     test_same("use((function f() { return f })())");
     test_same("use((function f() { return () => f })())");
     test_same("use((function() { return eval(code) })())");
@@ -450,6 +456,13 @@ fn unwrap_iife_with_literal_arguments() {
 
 #[test]
 fn unwrap_iife_with_first_argument_read() {
+    test("function f(v) { return (x => typeof x)(v) }", "function f(v) { return typeof v }");
+    test_same("use((x => typeof x)((missing)))");
+    test_same("function f() { use((x => typeof x)(later)); let later }");
+    test_smallest(
+        "const isString = x => typeof x === 'string'; export const isInteger = s => isString(s) && parseInt(s, 10) == s;",
+        "export const isInteger = s => typeof s == 'string' && parseInt(s, 10) == s;",
+    );
     test("use((x => x.value)(read()))", "use(read().value)");
     test("use((x => x[key()])(read()))", "use(read()[key()])");
     test("(x => x.method(next()))(read())", "read().method(next())");
@@ -865,6 +878,26 @@ fn reuse_iife_argument_expressions() {
 
 #[test]
 fn reuse_multiple_iife_arguments() {
+    test(
+        "function f(n){return ((x,y)=>y|x.flags)(read(),n)}",
+        "function f(n){return n|read().flags}",
+    );
+    test("use(((x,y)=>x+y)(a(),b()))", "use(a()+b())");
+    test("use((function(x,y){return x-y})(a(),b()))", "use(a()-b())");
+    test("use(((x,y)=>x+y)(missing,b()))", "use(missing+b())");
+    test("use(((x,y)=>x[y])(a(),b())())", "use((0,a()[b()])())");
+    test("use(((u,x,y)=>x+y)(log(),a(),b()))", "use((log(),a()+b()))");
+    for source in [
+        "use(((x,y)=>y-x)(a(),b()))",
+        "use(((x,y)=>x.p+y)(a(),b()))",
+        "use(((x,y)=>x&&y)(a(),b()))",
+        "use(((x,y)=>typeof x+y)(missing,b()))",
+        "use(((x,y)=>x(y))(o.method,b()))",
+        "use(((x,y,u)=>x+y)(a(),b(),log()))",
+        "use(/* @__PURE__ */ ((x,y)=>x+y)(a(),b()))",
+    ] {
+        test_same(source);
+    }
     for call in
         ["(a => a * a)(x, 0)", "((a, b) => a * a)(x)", "(function(a, b) { return a * a })(x, 0)"]
     {
@@ -962,11 +995,21 @@ fn preserve_iife_with_repeated_reads() {
 
 #[test]
 fn preserve_iife_parameter_scope() {
+    test_options_source_type(
+        "use((x => delete x)(1))",
+        "use(!1)",
+        SourceType::script(),
+        &default_options(),
+    );
+    test_options_source_type(
+        "use(((x, y) => [x, delete y])(1, 2))",
+        "use([1, !1])",
+        SourceType::script(),
+        &default_options(),
+    );
     for source in [
         "(function(x) { log(arguments[0]) })(arg())",
         "use((function(x, x) { return x })(1, 2))",
-        "use((x => delete x)(1))",
-        "use(((x, y) => [x, delete y])(1, 2))",
         "with (obj) (x => x)(method)()",
     ] {
         test_same_options_source_type(source, SourceType::script(), &default_options());
@@ -1186,4 +1229,126 @@ fn no_inline_annotation() {
     test("/* @__NOINLINE__ */ /* @__PURE__ */ (() => work())()", "");
     test("use(/* @__noinline__ */ (() => 1)())", "use(1)");
     test("use(/* #__NOINLINE__ extra */ (() => 1)())", "use(1)");
+}
+
+#[test]
+fn single_use_locals_in_expressions() {
+    test_smallest(
+        "export function run(a,b){function h(x){let t=effect(x);return t*t}return b&&h(a)}",
+        "export function run(a,b){var _0;return b&&(_0=effect(a))*_0}",
+    );
+    test_smallest(
+        "export function run(a,b){function h(x){let t=effect(x);return t*t}return use(before(),h(a),after())}",
+        "export function run(a,b){var _0;return use(before(),(_0=effect(a))*_0,after())}",
+    );
+    test_smallest(
+        "export function run(a,b){const h=x=>{const t=effect(x);return t*t};return h(a)+b}",
+        "export function run(a,b){var _0;return (_0=effect(a))*_0+b}",
+    );
+    test_same("export function run(a){return [(function(x){let t=effect(x);return ()=>t*t})(a)]}");
+}
+
+#[test]
+fn share_declaration_for_repeated_arrow_arguments() {
+    test_smallest(
+        "export function run(enabled){var base=before();return [base,enabled&&(x=>x*x)(read()),base]}",
+        "export function run(enabled){var _0,base=before();return [base,enabled&&(_0=read())*_0,base]}",
+    );
+    test_smallest(
+        "export function run(o){var a=before();return [a,(x=>x+x)(o.value),a]}",
+        "export function run(o){var _0,a=before();return [a,(_0=o.value)+_0,a]}",
+    );
+    test_same("export const run=()=>(a=>a+a)(get())");
+    test_smallest(
+        "export function run(){var start=before();return start+(x=>x*x)(read())}",
+        "export function run(){return before()+(x=>x*x)(read())}",
+    );
+    test_same("export function run(){var a=before();return [a,(x=>[x,()=>x])(read()),a]}");
+}
+
+#[test]
+fn returned_iife_with_guard() {
+    test_smallest(
+        "export function run(a){function h(x){if(x)return effect(1)}return h(a)}",
+        "export function run(a){if(a)return effect(1)}",
+    );
+    test_smallest(
+        "export function run(a){if(a)return (function(x){if(x)return effect(1)})(effect(a));return effect(2)}",
+        "export function run(a){if(a){if(effect(a))return effect(1)}else return effect(2)}",
+    );
+    test_smallest(
+        "export function run(a){return (function(x){if(x)throw x})(a)}",
+        "export function run(a){if(a)throw a}",
+    );
+    test_smallest(
+        "export function run(a){return (function(x){throw x})(a)}",
+        "export function run(a){throw a}",
+    );
+}
+
+#[test]
+fn returned_iife_with_early_returns() {
+    test_smallest(
+        "export function run(a){function h(x){if(x<0)return low();if(!x)throw error();return high(x)}return h(a)}",
+        "export function run(a){if(a<0)return low();if(!a)throw error();return high(a)}",
+    );
+    test_smallest(
+        "export function run(a){return (x=>{if(x){let y=read();return y+y}return last()})(a)}",
+        "export function run(a){if(a){let y=read();return y+y}return last()}",
+    );
+    test_smallest(
+        "export function run(a,b){if(a)return (function(x){if(x<0)return low();if(x>0)return high()})(b);return next()}",
+        "export function run(a,b){if(a){if(b<0)return low();if(b>0)return high()}else return next()}",
+    );
+    test_smallest(
+        "export function run(a){return (function(x){if(x)return first();throw error()})(a)}",
+        "export function run(a){if(a)return first();throw error()}",
+    );
+    for source in [
+        "function f(a){return (function(x){if(x)return this;throw err()})(a)}",
+        "function f(a){return (function(x){if(x)return arguments;throw err()})(a)}",
+        "function f(a){(function(x){if(x)return low();throw err()})(a),done()}",
+    ] {
+        test_same(source);
+    }
+}
+
+#[test]
+fn inline_iife_loops_and_handlers() {
+    test_smallest(
+        "export function run(a,b){function h(x){for(let i=0;i<x;i++)effect(i)}h(a);return b}",
+        "export function run(a,b){for(let i=0;i<a;i++)effect(i);return b}",
+    );
+    test_smallest(
+        "export function run(a,b){if(a)return (function(x){for(let i=0;i<x;i++)if(check(i))return i})(b);return next()}",
+        "export function run(a,b){if(a){for(let i=0;i<b;i++)if(check(i))return i}else return next()}",
+    );
+    test_smallest(
+        "export function run(a){return (function(xs){for(let x of xs)if(check(x))return x})(a)}",
+        "export function run(a){for(let x of a)if(check(x))return x}",
+    );
+    test_smallest(
+        "export function run(a,b){function h(x){try{return effect(x)}catch(e){return b}}return h(a)}",
+        "export function run(a,b){try{return effect(a)}catch{return b}}",
+    );
+    test_smallest(
+        "export function run(a){return (function(x){try{return x}catch{return fallback()}})(read(a))}",
+        "export function run(a){{let x=read(a);try{return x}catch{return fallback()}}}",
+    );
+    test_smallest(
+        "export function run(a,b){return (function(x){try{return effect(x)}finally{if(b)return b}})(a)}",
+        "export function run(a,b){try{return effect(a)}finally{if(b)return b}}",
+    );
+    test_smallest(
+        "export function run(a){return (function(x){try{if(x)return 1}finally{clean()}return 2})(a)}",
+        "export function run(a){try{if(a)return 1}finally{clean()}return 2}",
+    );
+    for source in [
+        "function f(a){return (function(x){try{return x}catch{return arguments}})(a)}",
+        "function f(a){return (function(x){for(let i of x)if(i)return this})(a)}",
+        "async function* f(a){return (function(x){try{return x}finally{clean()}})(a)}",
+        "function f(a){(function(x){try{return x}finally{clean()}})(a),next()}",
+    ] {
+        test_same(source);
+    }
 }

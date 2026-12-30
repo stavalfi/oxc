@@ -804,6 +804,26 @@ fn readonly_var_same_body() {
     test_smallest("var __proto__ = 1; log({__proto__}, __proto__);", "log({['__proto__']: 1}, 1);");
     test_smallest("var large = 1001; log(large, large);", "log(1001, 1001);");
     let options = CompressOptions::smallest();
+    let script = SourceType::script();
+    test_options_source_type(
+        "function f() { var x = 1; return [delete x, x] }",
+        "function f() { return [!1, 1] }",
+        script,
+        &options,
+    );
+    test_options_source_type(
+        "function f() { let x = 1; return () => delete x }",
+        "function f() { return () => !1 }",
+        script,
+        &options,
+    );
+    test_options_source_type(
+        "function f(x) { return delete (0, x) }",
+        "function f(x) { return !0 }",
+        script,
+        &options,
+    );
+    test_same_options_source_type("var x; use(delete x, delete y, delete obj.x)", script, &options);
     test_same_options("var large = 1234567891; log(large, large);", &options);
     test_same_options("var label = 'long string'; log(label, label + '!');", &options);
     test_same_options("log(flag); var flag = 1; log(flag, flag);", &options);
@@ -930,12 +950,14 @@ fn readonly_var_only_reachable_after_initialization() {
         "function read(n) { return n ? read(n - 1) : 1; } setup(), use(read);",
     );
     let options = CompressOptions::smallest();
-    test_same_options(
+    test_options(
         "setup(call); var state = 1; function read() { return state; } function call() { return read() + read(); } use(call, state);",
+        "setup(call); var state = 1; function call() { return state + state; } use(call, state);",
         &options,
     );
-    test_same_options(
+    test_options(
         "import './dep.js'; var state = 1; function read() { return state; } export function call() { return read() + read(); }",
+        "import './dep.js'; var state = 1; export function call() { return state + state; }",
         &options,
     );
     test_same_options(
@@ -1048,20 +1070,14 @@ fn readonly_var_reassigned_cross_function_read() {
     );
     test_smallest(
         "var foo = 1; foo = 2; function f() { return foo; } log(f(), f());",
-        "var foo = 1; function f() { return foo; } foo = 2, log(f(), f());",
+        "var foo = 1; foo = 2, log(foo, foo);",
     );
 }
 
 #[test]
 fn readonly_var_reader_declared_before_var() {
-    // Single-use `f` is inlined after `var foo = true`, letting the next pass
-    // fold `foo` to `!0`. When `f` is multi-use and stays declared before
-    // `var foo`, the constant isn't recorded until `exit_variable_declarator`.
     test_smallest("function f() { return foo; } var foo = true; log(f());", "log(!0);");
-    test_smallest(
-        "function f() { return foo; } var foo = true; log(f(), f());",
-        "function f() { return foo; } var foo = !0; log(f(), f());",
-    );
+    test_smallest("function f() { return foo; } var foo = true; log(f(), f());", "log(!0, !0);");
 }
 
 #[test]
@@ -1179,7 +1195,7 @@ fn readonly_var_in_function_body_unsafe_preceding_call() {
     );
     test_smallest(
         "function outer() { sideEffect(inner); var flag = true; function inner() { return flag; } return inner(); } log(outer());",
-        "log(function() { sideEffect(inner); var flag = !0; function inner() { return flag; } return inner(); }());",
+        "log(function() { sideEffect(function() { return flag; }); var flag = !0; return flag; }());",
     );
 }
 

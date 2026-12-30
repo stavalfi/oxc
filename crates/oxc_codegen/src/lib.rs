@@ -17,7 +17,7 @@ use oxc_str::CompactStr;
 use oxc_syntax::{
     class::ClassId,
     identifier::is_identifier_part_ascii,
-    node::NodeId,
+    node::{GetNodeId, NodeId},
     operator::{BinaryOperator, UnaryOperator, UpdateOperator},
     precedence::{GetPrecedence, Precedence},
 };
@@ -169,8 +169,6 @@ pub struct Codegen<'a> {
     comment_slots: Vec<u8>,
     available_slots: u8,
     has_property_key_annotations: bool,
-    /// Kept separately because a call can also carry a pure annotation.
-    no_inline_comments: FxHashMap<u32, Comment>,
 
     #[cfg(feature = "sourcemap")]
     sourcemap_builder: Option<SourcemapBuilder<'a>>,
@@ -269,7 +267,6 @@ impl<'a> Codegen<'a> {
             comment_slots: Vec::new(),
             available_slots: 0,
             has_property_key_annotations: false,
-            no_inline_comments: FxHashMap::default(),
             #[cfg(feature = "sourcemap")]
             sourcemap_builder: None,
         }
@@ -862,6 +859,14 @@ impl<'a> Codegen<'a> {
         self.restricted_argument = previous;
     }
 
+    // An annotation is still trivia. A later comment can introduce a line break
+    // before the first token of the restricted argument.
+    fn advance_restricted_argument_start(&mut self, previous: usize) {
+        if self.restricted_argument.at_start(previous) {
+            self.restricted_argument = RestrictedArgument::Unwrapped(self.code_len());
+        }
+    }
+
     fn wrap_restricted_argument(&mut self) {
         self.print_ascii_byte(b'(');
         self.restricted_argument = RestrictedArgument::Wrapped;
@@ -951,11 +956,17 @@ impl<'a> Codegen<'a> {
         self.print_ascii_byte(b'=');
     }
 
-    fn print_curly_braces<F: FnOnce(&mut Self)>(&mut self, span: Span, single_line: bool, op: F) {
+    fn print_curly_braces<F: FnOnce(&mut Self)>(
+        &mut self,
+        span: Span,
+        single_line: bool,
+        first: Option<NodeId>,
+        op: F,
+    ) {
         self.add_source_mapping(span);
         self.print_ascii_byte(b'{');
         if !single_line {
-            self.print_soft_newline();
+            self.print_newline_before(first);
             self.indent();
         }
         op(self);
@@ -971,11 +982,11 @@ impl<'a> Codegen<'a> {
         &mut self,
         id: NodeId,
         span: Span,
-        empty: bool,
+        first: Option<NodeId>,
         print: impl FnOnce(&mut Self),
     ) {
         let dangling = self.take_comments(id, Slot::Dangling);
-        self.print_curly_braces(span, empty && dangling.is_none(), |p| {
+        self.print_curly_braces(span, first.is_none() && dangling.is_none(), first, |p| {
             print(p);
             if let Some(comments) = dangling {
                 p.print_standalone_comments(&comments);
@@ -1016,17 +1027,27 @@ impl<'a> Codegen<'a> {
 
     fn print_block_statement(&mut self, stmt: &BlockStatement<'_>, ctx: Context) {
         self.print_inline_leading_comments(stmt.node_id());
-        self.print_braced_body(stmt.node_id(), stmt.span, stmt.body.is_empty(), |p| {
+        let first = stmt.body.first().map(GetNodeId::node_id);
+        self.print_braced_body(stmt.node_id(), stmt.span, first, |p| {
             p.print_stmts(&stmt.body, ctx);
         });
         self.needs_semicolon = false;
     }
 
     fn print_stmts(&mut self, stmts: &[Statement<'_>], ctx: Context) {
+        if let Some((first, rest)) = stmts.split_first() {
+            self.print_semicolon_if_needed();
+            first.gen_statement(self, ctx);
+            self.print_remaining_stmts(rest, ctx);
+        }
+    }
+
+    fn print_remaining_stmts(&mut self, stmts: &[Statement<'_>], ctx: Context) {
         for stmt in stmts {
             self.print_semicolon_if_needed();
-            stmt.print(self, ctx);
+            self.print_statement(stmt, ctx, true);
         }
+        self.print_statement_newline();
     }
 
     fn print_directives_and_statements(
@@ -1035,8 +1056,13 @@ impl<'a> Codegen<'a> {
         stmts: &[Statement<'_>],
         ctx: Context,
     ) {
-        for directive in directives {
-            directive.print(self, ctx);
+        for (i, directive) in directives.iter().enumerate() {
+            directive.gen_statement(self, ctx);
+            let next = directives
+                .get(i + 1)
+                .map(GetNodeId::node_id)
+                .or_else(|| stmts.first().map(GetNodeId::node_id));
+            self.print_newline_before(next);
         }
 
         let Some((first, rest)) = stmts.split_first() else {
@@ -1069,28 +1095,21 @@ impl<'a> Codegen<'a> {
                 self.print_indent();
                 self.add_source_mapping(stmt.span);
             }
-            self.print_non_directive_string(stmt, string);
-            if let Some(comments) = self.take_comments(stmt.node_id(), Slot::Dangling) {
-                self.print_after_token(&comments);
-            }
+            self.print_non_directive_string(&stmt.expression, string);
             self.print_semicolon_after_statement();
             self.print_statement_trailing_comments(stmt.node_id());
-            self.print_statement_newline();
         } else {
-            first.print(self, ctx);
+            first.gen_statement(self, ctx);
         }
 
-        self.print_stmts(rest, ctx);
+        self.print_remaining_stmts(rest, ctx);
     }
 
-    // Keep parentheses with comments on either side. With stripped parentheses the
-    // statement itself can own a comment between the closing parenthesis and semicolon.
     fn print_non_directive_string(
         &mut self,
-        stmt: &ExpressionStatement<'_>,
+        mut expr: &Expression<'_>,
         string: &StringLiteral<'_>,
     ) {
-        let mut expr = &stmt.expression;
         while let Expression::ParenthesizedExpression(paren) = expr {
             if !self.comments.is_empty()
                 && (self.has_leading_or_trailing_comments(expr.node_id())
@@ -1101,10 +1120,7 @@ impl<'a> Codegen<'a> {
             }
             expr = &paren.expression;
         }
-        if self.options.minify
-            && !self.has_trailing_comments(string.node_id())
-            && !self.has_dangling_comments(stmt.node_id())
-        {
+        if self.options.minify && !self.has_trailing_comments(string.node_id()) {
             self.print_inline_leading_comments(string.node_id());
             self.print_string_literal_as_template(string);
         } else {
@@ -1308,8 +1324,7 @@ impl<'a> Codegen<'a> {
         for (index, item) in arguments.iter().enumerate() {
             if multiline {
                 if matches!(item, Argument::SequenceExpression(_))
-                    || matches!(item, Argument::ArrowFunctionExpression(arrow) if arrow.pife)
-                    || matches!(item, Argument::FunctionExpression(func) if func.pife)
+                    || item.as_expression().is_some_and(comment::is_pife_function)
                 {
                     self.print_argument_indent();
                 } else {
