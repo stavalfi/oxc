@@ -5848,6 +5848,11 @@ impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_accessors::No
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
 }
 
+impl RuleRunner for crate::rules::custom_tsgolint_oxlint_rules::no_alias_variable::NoAliasVariable {
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+}
+
 impl RuleRunner
     for crate::rules::custom_tsgolint_oxlint_rules::no_anonymous_functions::NoAnonymousFunctions
 {
