@@ -1,5 +1,5 @@
 {
-  "name": "@stavalfi/oxc",
+  "name": "oxlint-plus",
   "version": "0.0.0-set-by-publish-sh-at-pack-time",
   "description": "Oasis fork of oxlint — bundles the napi addon so it installs as a single package on every platform.",
   "license": "MIT",
@@ -25,10 +25,10 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@stavalfi/tsgolint": ">=7.0.2003"
+    "tsgolint-plus": ">=7.0.2003"
   },
   "peerDependenciesMeta": {
-    "@stavalfi/tsgolint": {
+    "tsgolint-plus": {
       "optional": true
     }
   },

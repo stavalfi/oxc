@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# publish.sh — build this fork's oxlint and publish it to npm as @stavalfi/oxc,
-# consumed by the poc monorepo through an npm alias.
+# publish.sh — build this fork's oxlint and publish it to npm as oxlint-plus,
+# consumed by the poc monorepo under that name.
 #
 # This builds the napi addon and the JS bundle, exactly as upstream's npm package
 # does, NOT the standalone `apps/oxlint` binary. The standalone binary cannot run
@@ -25,7 +25,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$repo_root"
 
 version="$(git describe --tags --abbrev=0 --match 'oxlint_v*' | sed 's/^oxlint_v//')-$(git rev-parse HEAD)"
-tarball="stavalfi-oxc-${version}.tgz"
+tarball="oxlint-plus-${version}.tgz"
 
 rustup show active-toolchain >/dev/null
 
@@ -70,4 +70,4 @@ fi
 npm publish "$out" --access public --tag latest "${provenance[@]}"
 
 echo
-echo "poc package.json -> \"oxlint\": \"npm:@stavalfi/oxc@${version}\""
+echo "poc package.json -> \"oxlint-plus\": \"${version}\""

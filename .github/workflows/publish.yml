@@ -1,6 +1,6 @@
-# Publishes @stavalfi/oxc to npm through trusted publishing (OIDC) — no token,
+# Publishes oxlint-plus to npm through trusted publishing (OIDC) — no token,
 # no 2FA. npm trusts this exact repo + workflow file name, configured on
-# npmjs.com -> @stavalfi/oxc -> Settings -> Trusted Publisher.
+# npmjs.com -> oxlint-plus -> Settings -> Trusted Publisher.
 name: publish
 
 on:
