@@ -35,7 +35,9 @@ impl<'a> InlineFunction<'a> {
             let Some(id) = &f.id else { continue };
             let symbol = id.symbol_id();
             let Some(plan) = ctx.state.symbols.inline_functions.get(&symbol) else { continue };
-            let Some(arguments) = ArgumentPlan::with_temporaries(plan.order, plan.arity) else {
+            let Some(arguments) =
+                ArgumentPlan::with_temporaries(plan.order, plan.arity, plan.operands)
+            else {
                 continue;
             };
             let arity = usize::from(plan.arity);
@@ -98,7 +100,9 @@ impl<'a> InlineFunction<'a> {
                 let BindingPattern::BindingIdentifier(binding) = &param.pattern else {
                     unreachable!()
                 };
-                sites.locals.push((sites.ctx.promote_iife_binding(binding), binding.symbol_id()));
+                sites
+                    .locals
+                    .push((sites.ctx.promote_iife_binding(binding, "tmp"), binding.symbol_id()));
             }
             sites.ctx.drop_statement(stmt);
             sites.ctx.state.symbols.inline_functions.remove(&symbol);

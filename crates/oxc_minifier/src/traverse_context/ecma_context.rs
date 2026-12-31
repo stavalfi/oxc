@@ -652,16 +652,20 @@ impl<'a> TraverseCtx<'a, MinifierState<'a>> {
         *scoping.symbol_flags_mut(symbol_id) = SymbolFlags::BlockScopedVariable;
     }
 
-    pub(crate) fn rename_local_binding(&mut self, symbol_id: SymbolId) -> Ident<'a> {
-        let name = self.scoping.generate_uid_name(self.ast.allocator());
+    pub(crate) fn rename_local_binding(&mut self, symbol_id: SymbolId, base: &str) -> Ident<'a> {
+        let name = self.scoping.generate_uid_name(base, self.ast.allocator());
         let scoping = self.scoping.scoping_mut();
         scoping.rename_symbol(symbol_id, scoping.symbol_scope_id(symbol_id), name);
         name
     }
 
-    pub(crate) fn promote_iife_binding(&mut self, id: &BindingIdentifier<'a>) -> Ident<'a> {
+    pub(crate) fn promote_iife_binding(
+        &mut self,
+        id: &BindingIdentifier<'a>,
+        base: &str,
+    ) -> Ident<'a> {
         let symbol_id = id.symbol_id();
-        let name = self.rename_local_binding(symbol_id);
+        let name = self.rename_local_binding(symbol_id, base);
         let frame = self.state.body_frames.last_mut();
         let scoping = self.scoping.scoping_mut();
         let from = scoping.symbol_scope_id(symbol_id);
@@ -918,11 +922,15 @@ impl<'a> TraverseCtx<'a, MinifierState<'a>> {
             if self.scoping().symbol_flags(symbol_id).contains(SymbolFlags::BlockScopedVariable)
                 && self.scoping().symbol_redeclarations(symbol_id).is_empty()
             {
-                let scope_id = self.scoping().symbol_scope_id(symbol_id);
-                self.scoping.scoping_mut().remove_binding(scope_id, id.name);
+                self.remove_binding(id);
             }
         }
         self.state.record_ast_change();
+    }
+
+    pub(crate) fn remove_binding(&mut self, id: &BindingIdentifier<'a>) {
+        let scope_id = self.scoping().symbol_scope_id(id.symbol_id());
+        self.scoping.scoping_mut().remove_binding(scope_id, id.name);
     }
 
     /// Mark a switch case subtree as about to be dropped. Walks the entire case —
